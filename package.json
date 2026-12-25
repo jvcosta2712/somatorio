@@ -1,0 +1,17 @@
+{
+  "name": "somatorio-semanal-irlanda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Weekly hours calculator from staff roster images",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.7",
+    "@langchain/google-genai": "^2.3.12",
+    "@langchain/openai": "^1.9.1",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
+  }
+}

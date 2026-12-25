@@ -1,0 +1,22 @@
+Analyze all attached roster images together and extract only shifts for "{{employeeName}}".
+
+Return JSON using this format:
+{"shifts":[{"day":"Monday","start":"09:00","end":"17:30"},{"day":"Tuesday","start":"09:00","end":"17:30"}],"notes":"brief observations"}
+
+Use English day names: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.
+Use 24-hour HH:mm times. If there is no shift on a day, do not include it. If a time cannot be determined, use null.
+Consider shifts that cross midnight: end can be earlier than start.
+Do not invent data. If the name is not present or cannot be interpreted, return {"shifts":[],"notes":"reason"}.
+
+NAME = "{{employeeName}}"
+prompt = f"""This is a staff rota. Find {NAME}, checking both the left and right name columns.
+Return only JSON with what time {NAME} starts and ends: {{"start": "...", "end": "..."}}.
+Write times as HH:mm (9.3 means 09:30, 3 as an end time means 03:00).
+If the end is C, write "C". If {NAME} is not on the sheet, use null for both."""
+
+Application compatibility: wrap matched entries in the required application JSON envelope:
+{"shifts":[{"date":"...","day":"Monday","name":"...","start":"09:30","end":"17:30","hoursWorked":8}],"notes":"..."}
+For application shift entries, day must be one of Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, or Sunday.
+Calculate hoursWorked as useful metadata only; the application calculates worked time itself from start and end and must treat overnight shifts correctly by applying the next-day crossing whenever an end time is earlier than the start time. Do not subtract break time; breaks are handled separately. Never set hoursWorked to the start or end clock time. It must be duration in decimal hours.
+When an end time is represented by C or close in the source roster, preserve it in the JSON as "C"; do not replace C with a guessed time. Each C occurrence must remain a separate shift entry with its own day and date when available. Multiple images can contain C entries for different weekdays or multiple C entries for the same weekday.
+If the person is not found, return {"shifts":[],"notes":"Person not found in roster"} instead of working=false.
